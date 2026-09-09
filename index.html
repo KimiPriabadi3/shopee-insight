@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shopee Insight</title>
+<meta name="description" content="Ubah file export pesanan Shopee jadi rekap omzet bersih setelah fee, performa produk, dan proyeksi 30 hari. Berjalan sepenuhnya di browser.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ee4d2d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ee4d2d'/%3E%3Cg fill='%23fff'%3E%3Crect x='7' y='16' width='4.5' height='9' rx='1.4'/%3E%3Crect x='13.75' y='11' width='4.5' height='14' rx='1.4'/%3E%3Crect x='20.5' y='7' width='4.5' height='18' rx='1.4'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<!-- Icon set. Single stroke family, 24px grid, 1.75 stroke. Paths adapted from Tabler Icons (MIT). -->
+<svg class="sprite" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 9l5-5 5 5"/><path d="M12 4v12"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M18.4 5.6l-1.1 1.1M6.7 17.3l-1.1 1.1"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 13.3A8.5 8.5 0 1 1 10.7 3.5a6.6 6.6 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4a.8.8 0 0 0 1.22.68l11.4-7.2a.8.8 0 0 0 0-1.36L8.22 4.12A.8.8 0 0 0 7 4.8z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.9-4.9"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3h7L19 8.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5z"/><path d="M13 3v6h6"/><path d="M8.5 13h7M8.5 17h7M12 13v4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15"/><path d="M9.5 7V5.2A1.2 1.2 0 0 1 10.7 4h2.6a1.2 1.2 0 0 1 1.2 1.2V7"/><path d="M6.5 7l.9 12.1A1.5 1.5 0 0 0 8.9 20.5h6.2a1.5 1.5 0 0 0 1.5-1.4L17.5 7"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v4.6M12 15.6v.1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l7 2.5v5.6c0 4.2-2.9 7.6-7 8.9-4.1-1.3-7-4.7-7-8.9V6z"/><path d="M9.3 12.2l1.9 1.9 3.5-3.9"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.4a2.4 2.4 0 0 1 4.6.8c0 1.6-2.3 2-2.3 3.4"/><path d="M12 16.4v.1"/></symbol>
+</defs></svg>
+
+<!-- ═════════════ TOP BAR ═════════════ -->
+<header class="topbar" id="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="./" aria-label="Shopee Insight, ke halaman awal">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><g><rect x="7" y="16" width="4.5" height="9" rx="1.4"/><rect x="13.75" y="11" width="4.5" height="14" rx="1.4"/><rect x="20.5" y="7" width="4.5" height="18" rx="1.4"/></g></svg>
+      </span>
+      <span class="brand-name">Shopee&#8239;Insight</span>
+    </a>
+
+    <div class="topbar-meta" id="topbarMeta" hidden>
+      <span id="metaRows">0 baris</span>
+      <span class="sep" aria-hidden="true"></span>
+      <span id="metaRange">tanpa periode</span>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" id="btnGuide" type="button" aria-label="Cara pakai" title="Cara pakai">
+        <svg class="ico" aria-hidden="true"><use href="#i-help"/></svg>
+        <span>Cara pakai</span>
+      </button>
+      <button class="btn btn-quiet" id="btnDemo" type="button" aria-label="Muat data demo" title="Muat data demo">
+        <svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>
+        <span>Data demo</span>
+      </button>
+      <button class="btn btn-icon btn-quiet" id="btnTheme" type="button" aria-label="Ganti tema" title="Ganti tema">
+        <svg class="ico ico-light" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="ico ico-dark" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+
+  <!-- ═════════════ CONTROL RAIL ═════════════ -->
+  <aside class="rail" aria-label="Pengaturan analisis">
+
+    <section class="panel">
+      <h2 class="panel-title">Sumber data</h2>
+
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-describedby="dzHint">
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" multiple hidden>
+        <svg class="dz-ico" aria-hidden="true"><use href="#i-upload"/></svg>
+        <p class="dz-title">Lepas file di sini</p>
+        <p class="dz-sub">atau <span class="link">pilih dari komputer</span></p>
+      </div>
+      <p class="hint" id="dzHint">Format .xlsx, .xls, atau .csv dari Seller Centre. Bisa beberapa file sekaligus, hasilnya digabung.</p>
+
+      <ul class="filelist" id="fileList"></ul>
+
+      <p class="privacy">
+        <svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>
+        File dibaca di dalam browser. Tidak ada data yang dikirim ke server mana pun.
+      </p>
+    </section>
+
+    <section class="panel" id="panelFee">
+      <h2 class="panel-title">Biaya platform</h2>
+
+      <div class="field">
+        <label class="lbl" for="feePct">Komisi platform</label>
+        <div class="input-grp">
+          <input type="number" id="feePct" min="0" max="100" step="0.05" value="0" inputmode="decimal">
+          <span class="affix">%</span>
+        </div>
+        <input class="slider" type="range" id="feePctRange" min="0" max="25" step="0.25" value="0" aria-label="Geser komisi platform">
+      </div>
+
+      <div class="field-2">
+        <div class="field">
+          <label class="lbl" for="servicePct">Biaya layanan</label>
+          <div class="input-grp">
+            <input type="number" id="servicePct" min="0" max="100" step="0.05" value="0" inputmode="decimal">
+            <span class="affix">%</span>
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl" for="adminFlat">Admin / pesanan</label>
+          <div class="input-grp">
+            <span class="affix affix-pre">Rp</span>
+            <input type="number" id="adminFlat" min="0" step="500" value="0" inputmode="numeric">
+          </div>
+        </div>
+      </div>
+
+      <p class="readout" id="feeReadout">Belum ada potongan yang diterapkan.</p>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Aturan perhitungan</h2>
+
+      <label class="switch">
+        <input type="checkbox" id="optCancelled">
+        <span class="switch-track" aria-hidden="true"></span>
+        <span class="switch-text">Ikutkan pesanan dibatalkan</span>
+      </label>
+      <label class="switch">
+        <input type="checkbox" id="optReturned">
+        <span class="switch-track" aria-hidden="true"></span>
+        <span class="switch-text">Ikutkan pengembalian dan refund</span>
+      </label>
+      <label class="switch">
+        <input type="checkbox" id="optUnpaid">
+        <span class="switch-track" aria-hidden="true"></span>
+        <span class="switch-text">Ikutkan pesanan belum dibayar</span>
+      </label>
+
+      <div class="field field-dates">
+        <span class="lbl" id="lblRange">Periode</span>
+        <div class="daterow" role="group" aria-labelledby="lblRange">
+          <input type="date" id="dateFrom" aria-label="Tanggal mulai">
+          <span class="to" aria-hidden="true"></span>
+          <input type="date" id="dateTo" aria-label="Tanggal akhir">
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btnDateReset" type="button">Kembali ke seluruh periode</button>
+      </div>
+
+      <button class="btn btn-ghost btn-sm btn-danger" id="btnReset" type="button" hidden>
+        <svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg>
+        <span>Hapus semua data</span>
+      </button>
+    </section>
+  </aside>
+
+  <!-- ═════════════ RESULTS ═════════════ -->
+  <main class="results" id="results">
+
+    <!-- Empty state -->
+    <section class="onboard" id="emptyState">
+      <div class="onboard-in">
+        <h1>Rekap pesanan Shopee, siap dikirim ke atasan.</h1>
+        <p>Unggah file export dari Seller Centre. Aplikasi menghitung omzet bersih setelah fee, memisahkan pesanan yang tidak boleh dihitung, dan menyusun laporan yang bisa diunduh ulang sebagai Excel.</p>
+
+        <ol class="steps">
+          <li>
+            <b>Ambil file export</b>
+            <span>Seller Centre, menu Pesanan Saya, pilih periode, lalu Export. Unduh berkas .xlsx yang muncul di riwayat export.</span>
+          </li>
+          <li>
+            <b>Lepas file di panel kiri</b>
+            <span>Kolom dikenali otomatis. Kalau ada yang meleset, perbaiki sendiri di tab Kolom dan log.</span>
+          </li>
+          <li>
+            <b>Isi fee lalu unduh laporan</b>
+            <span>Masukkan komisi dan biaya admin sesuai kesepakatan tokomu, angka langsung menyesuaikan.</span>
+          </li>
+        </ol>
+
+        <div class="onboard-actions">
+          <button class="btn btn-primary" id="btnDemo2" type="button">
+            <svg class="ico" aria-hidden="true"><use href="#i-play"/></svg>
+            <span>Coba dengan data demo</span>
+          </button>
+          <button class="btn btn-quiet" id="btnGuide2" type="button">
+            <svg class="ico" aria-hidden="true"><use href="#i-help"/></svg>
+            <span>Baca panduan lengkap</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loading skeleton -->
+    <section class="skeleton" id="skeleton" hidden aria-hidden="true">
+      <div class="sk-kpi"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="sk-panel">
+        <div class="sk-bar"></div>
+        <div class="sk-rows"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </section>
+
+    <!-- Dashboard -->
+    <div id="dashboard" hidden>
+
+      <section class="kpi" id="kpi" aria-label="Ringkasan angka"></section>
+
+      <section class="panel panel-main">
+        <div class="tabbar" role="tablist" aria-label="Tampilan data">
+          <div class="tabs" id="tabs">
+            <button class="tab is-on" role="tab" data-tab="orders" aria-selected="true" type="button">Pesanan</button>
+            <button class="tab" role="tab" data-tab="products" aria-selected="false" type="button">Produk</button>
+            <button class="tab" role="tab" data-tab="trend" aria-selected="false" type="button">Tren dan prediksi</button>
+            <button class="tab" role="tab" data-tab="buyers" aria-selected="false" type="button">Pembeli</button>
+            <button class="tab" role="tab" data-tab="excluded" aria-selected="false" type="button">Dikecualikan <span class="count" id="countExcluded">0</span></button>
+            <button class="tab" role="tab" data-tab="log" aria-selected="false" type="button">Kolom dan log</button>
+            <span class="tab-ind" id="tabInd" aria-hidden="true"></span>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnExport" type="button">
+            <svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>
+            <span>Unduh laporan</span>
+          </button>
+        </div>
+
+        <!-- Pesanan -->
+        <div class="pane is-on" data-pane="orders" role="tabpanel">
+          <h2 class="sr-only">Detail pesanan valid</h2>
+          <div class="pane-head">
+            <p class="pane-note" id="ordersNote"></p>
+            <div class="searchbox">
+              <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+              <input type="search" id="qOrders" placeholder="Cari pembeli, produk, atau SKU" aria-label="Cari pesanan">
+            </div>
+          </div>
+          <div class="tablewrap">
+            <table class="tbl" id="tblOrders">
+              <thead><tr>
+                <th class="c-idx">No</th>
+                <th class="sortable" data-key="date">Tgl checkout</th>
+                <th class="sortable" data-key="buyer">Pembeli</th>
+                <th class="sortable" data-key="product">Produk</th>
+                <th class="sortable" data-key="sku">SKU</th>
+                <th class="sortable" data-key="status">Status</th>
+                <th class="num sortable" data-key="price">Harga</th>
+                <th class="num sortable" data-key="qty">Qty</th>
+                <th class="num sortable" data-key="gross">Omzet kotor</th>
+                <th class="num sortable" data-key="fee">Fee</th>
+                <th class="num sortable" data-key="net">Omzet bersih</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="pager" id="pagerOrders"></div>
+        </div>
+
+        <!-- Produk -->
+        <div class="pane" data-pane="products" role="tabpanel">
+          <h2 class="sr-only">Performa per produk</h2>
+          <div class="pane-head">
+            <p class="pane-note">Diurutkan dari omzet bersih terbesar. Kolom tren membandingkan 7 hari terakhir dengan 7 hari sebelumnya.</p>
+            <div class="searchbox">
+              <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+              <input type="search" id="qProducts" placeholder="Cari produk atau SKU" aria-label="Cari produk">
+            </div>
+          </div>
+          <div class="chartrow">
+            <figure class="chart">
+              <figcaption>Sepuluh produk penyumbang omzet terbesar</figcaption>
+              <div class="cv cv-tall"><canvas id="cTopProducts"></canvas></div>
+            </figure>
+            <figure class="chart">
+              <figcaption>Konsentrasi omzet</figcaption>
+              <div class="cv cv-tall"><canvas id="cShare"></canvas></div>
+            </figure>
+          </div>
+          <div class="tablewrap">
+            <table class="tbl" id="tblProducts">
+              <thead><tr>
+                <th class="c-idx">No</th>
+                <th>Produk</th>
+                <th>SKU</th>
+                <th class="num">Qty</th>
+                <th class="num">Pesanan</th>
+                <th class="num">Harga rata-rata</th>
+                <th class="num">Omzet kotor</th>
+                <th class="num">Omzet bersih</th>
+                <th class="num">Porsi</th>
+                <th class="num">Tren 7 hari</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tren -->
+        <div class="pane" data-pane="trend" role="tabpanel">
+          <h2 class="sr-only">Tren penjualan dan proyeksi</h2>
+          <div class="pane-head">
+            <p class="pane-note" id="forecastNote"></p>
+          </div>
+          <figure class="chart chart-wide">
+            <figcaption>Omzet bersih harian dan proyeksi 30 hari</figcaption>
+            <div class="cv cv-xl"><canvas id="cTrend"></canvas></div>
+          </figure>
+          <div class="chartrow">
+            <figure class="chart">
+              <figcaption>Rata-rata omzet per hari dalam seminggu</figcaption>
+              <div class="cv"><canvas id="cWeekday"></canvas></div>
+            </figure>
+            <figure class="chart">
+              <figcaption>Rekap bulanan</figcaption>
+              <div class="cv"><canvas id="cMonthly"></canvas></div>
+            </figure>
+          </div>
+          <div class="chartrow">
+            <section class="chart">
+              <h3 class="chart-h">Momen belanja 90 hari ke depan</h3>
+              <p class="pane-note">Tanggal kampanye besar beserta produk yang paling laku di periode serupa sebelumnya. Tanggal hari raya bersifat perkiraan.</p>
+              <ul class="events" id="events"></ul>
+            </section>
+            <section class="chart">
+              <h3 class="chart-h">Proyeksi kebutuhan stok</h3>
+              <p class="pane-note">Estimasi qty terjual 30 hari ke depan berdasarkan kecepatan penjualan tiap SKU.</p>
+              <div class="tablewrap tablewrap-cap">
+                <table class="tbl tbl-tight" id="tblForecast">
+                  <thead><tr><th>Produk</th><th class="num">Qty per hari</th><th class="num">Proyeksi 30 hari</th><th class="num">Estimasi omzet</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- Pembeli -->
+        <div class="pane" data-pane="buyers" role="tabpanel">
+          <h2 class="sr-only">Analisis pembeli</h2>
+          <div class="pane-head">
+            <p class="pane-note" id="buyersNote"></p>
+          </div>
+          <div class="chartrow">
+            <figure class="chart">
+              <figcaption>Sepuluh pembeli dengan belanja terbesar</figcaption>
+              <div class="cv cv-tall"><canvas id="cTopBuyers"></canvas></div>
+            </figure>
+            <figure class="chart">
+              <figcaption>Sekali beli dibanding pembeli ulang</figcaption>
+              <div class="cv cv-tall"><canvas id="cRepeat"></canvas></div>
+            </figure>
+          </div>
+          <div class="tablewrap">
+            <table class="tbl" id="tblBuyers">
+              <thead><tr>
+                <th class="c-idx">No</th>
+                <th>Pembeli</th>
+                <th class="num">Pesanan</th>
+                <th class="num">Qty</th>
+                <th class="num">Omzet kotor</th>
+                <th class="num">Omzet bersih</th>
+                <th class="num">Rata-rata per pesanan</th>
+                <th>Terakhir belanja</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Dikecualikan -->
+        <div class="pane" data-pane="excluded" role="tabpanel">
+          <h2 class="sr-only">Baris yang dikecualikan</h2>
+          <div class="pane-head">
+            <p class="pane-note">Baris berikut tidak masuk hitungan omzet. Ubah aturan perhitungan di panel kiri kalau sebagian ingin diikutkan.</p>
+          </div>
+          <div class="tablewrap">
+            <table class="tbl" id="tblExcluded">
+              <thead><tr>
+                <th class="c-idx">No</th>
+                <th>Tgl checkout</th>
+                <th>Pembeli</th>
+                <th>Produk</th>
+                <th>Status</th>
+                <th class="num">Qty</th>
+                <th class="num">Nilai</th>
+                <th>Alasan</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Log -->
+        <div class="pane" data-pane="log" role="tabpanel">
+          <h2 class="sr-only">Pemetaan kolom dan log proses</h2>
+          <div class="pane-head">
+            <p class="pane-note">Kalau ada kolom yang salah terbaca, pilih ulang di bawah. Perhitungan langsung diperbarui.</p>
+          </div>
+          <div class="mapgrid" id="mapping"></div>
+          <h3 class="chart-h">Log proses</h3>
+          <div class="log" id="log"></div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+</div>
+
+<footer class="foot">
+  <p>Shopee Insight, dibuat oleh Kim. Seluruh perhitungan berjalan di browser.</p>
+  <p class="foot-note">Proyek independen, tidak berafiliasi dengan Shopee.</p>
+</footer>
+
+<!-- ═════════════ PANDUAN ═════════════ -->
+<dialog class="guide" id="guide" aria-labelledby="guideTitle">
+  <div class="guide-card">
+    <header class="guide-head">
+      <h2 id="guideTitle">Panduan penggunaan</h2>
+      <button class="btn btn-icon btn-ghost" id="guideClose" type="button" aria-label="Tutup panduan">
+        <svg class="ico" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </header>
+
+    <div class="guide-body">
+
+      <section>
+        <h3>1. Ambil file export dari Seller Centre</h3>
+        <ol class="guide-ol">
+          <li>Masuk ke Shopee Seller Centre, lalu buka menu <b>Pesanan Saya</b>.</li>
+          <li>Atur filter periode dan status pesanan sesuai kebutuhan laporan.</li>
+          <li>Klik <b>Export</b>, tunggu prosesnya, lalu unduh berkas <code>.xlsx</code> di riwayat export.</li>
+        </ol>
+        <p class="guide-tip">Export dari marketplace lain juga bisa dicoba selama isinya berupa tabel pesanan. Nama kolom yang berbeda tinggal dipetakan ulang di tab <b>Kolom dan log</b>.</p>
+      </section>
+
+      <section>
+        <h3>2. Unggah dan periksa pembacaan kolom</h3>
+        <p>Lepas berkas ke panel <b>Sumber data</b> di kiri, atau klik untuk memilih dari komputer. Beberapa berkas sekaligus akan digabung, dan baris yang persis sama antarberkas hanya dihitung satu kali.</p>
+        <p>Aplikasi mencari sendiri kolom tanggal, pembeli, produk, SKU, harga, jumlah, dan status. Kalau ada yang meleset, buka tab <b>Kolom dan log</b> lalu pilih kolom yang benar. Perhitungan langsung diperbarui.</p>
+        <p class="guide-tip">Tiga kolom yang wajib ada: <b>tanggal</b>, <b>harga satuan</b>, dan <b>jumlah</b>. Kalau harga satuan tidak ada tetapi total harga produk ada, harga satuan dihitung dari total dibagi jumlah.</p>
+      </section>
+
+      <section>
+        <h3>3. Isi biaya platform</h3>
+        <p>Ada tiga jenis potongan yang bisa diisi:</p>
+        <ul class="guide-ul">
+          <li><b>Komisi platform</b>, persentase dari omzet setiap baris produk.</li>
+          <li><b>Biaya layanan</b>, persentase tambahan yang dijumlahkan dengan komisi.</li>
+          <li><b>Biaya admin per pesanan</b>, nominal tetap sekali per pesanan. Kalau satu pesanan berisi beberapa produk, biaya ini dibagi rata ke baris-barisnya supaya total di tabel dan di ringkasan tetap sama.</li>
+        </ul>
+        <p>Angka yang kamu isi tersimpan di browser ini, jadi tidak perlu diketik ulang saat berikutnya dibuka.</p>
+      </section>
+
+      <section>
+        <h3>4. Tentukan pesanan mana yang dihitung</h3>
+        <p>Secara bawaan, pesanan dibatalkan, pengembalian, dan yang belum dibayar <b>tidak</b> masuk hitungan omzet. Semuanya tetap tercatat di tab <b>Dikecualikan</b> lengkap dengan alasannya, dan bisa diikutkan lewat sakelar di panel <b>Aturan perhitungan</b>.</p>
+        <p>Kalau hanya ingin melihat satu rentang tanggal, isi kolom periode. Baris di luar rentang itu pindah ke tab Dikecualikan, bukan hilang.</p>
+      </section>
+
+      <section>
+        <h3>5. Baca hasilnya</h3>
+        <dl class="guide-dl">
+          <dt>Pesanan</dt>
+          <dd>Seluruh baris produk yang dihitung, lengkap dengan omzet kotor, fee, dan omzet bersih per baris. Bisa dicari dan diurutkan lewat judul kolom.</dd>
+
+          <dt>Produk</dt>
+          <dd>Performa tiap SKU: qty, jumlah pesanan, harga rata-rata, porsi terhadap total omzet, dan arah penjualan 7 hari terakhir dibanding 7 hari sebelumnya.</dd>
+
+          <dt>Tren dan prediksi</dt>
+          <dd>Grafik omzet bersih harian dengan proyeksi 30 hari, pola hari dalam seminggu, rekap bulanan, kalender momen belanja, dan saran stok per produk.</dd>
+
+          <dt>Pembeli</dt>
+          <dd>Pembeli dengan belanja terbesar dan perbandingan pembeli sekali beli dengan pembeli ulang.</dd>
+
+          <dt>Dikecualikan</dt>
+          <dd>Baris yang tidak masuk hitungan beserta alasannya, supaya setiap angka bisa ditelusuri.</dd>
+
+          <dt>Kolom dan log</dt>
+          <dd>Pemetaan kolom yang bisa diperbaiki manual, dan catatan seluruh proses yang sudah dijalankan.</dd>
+        </dl>
+      </section>
+
+      <section>
+        <h3>6. Unduh laporan</h3>
+        <p>Tombol <b>Unduh laporan</b> menghasilkan satu berkas Excel berisi lembar Ringkasan, Pesanan Valid, Per Produk, Per Pembeli, Harian, Proyeksi, Stock Advisor, dan Dikecualikan. Lembar Ringkasan juga mencatat pengaturan fee yang dipakai, jadi angkanya bisa dipertanggungjawabkan saat ditanya.</p>
+      </section>
+
+      <section>
+        <h3>Tentang angka proyeksi</h3>
+        <p>Proyeksi dihitung dari tren garis lurus atas omzet harian, lalu disesuaikan dengan pola hari dalam seminggu. Aplikasi menyebutkan tingkat keyakinannya berdasarkan sebaran data. Ini estimasi statistik, bukan jaminan penjualan. Perubahan harga, kampanye, dan kondisi pasar tidak terbaca dari data historis saja.</p>
+        <p>Tanggal hari raya pada kalender momen belanja bersifat perkiraan dan perlu dicek ulang ke kalender resmi.</p>
+      </section>
+
+      <section>
+        <h3>Soal privasi</h3>
+        <p>Berkas dibaca langsung di browser lewat JavaScript. Tidak ada unggahan ke server, tidak ada akun, dan tidak ada data pesanan yang meninggalkan perangkat ini. Menutup tab akan menghapus datanya; yang tersimpan hanya pengaturan fee dan pilihan tema.</p>
+      </section>
+
+    </div>
+  </div>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="assets/js/utils.js"></script>
+<script src="assets/js/parser.js"></script>
+<script src="assets/js/analytics.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/exporter.js"></script>
+<script src="assets/js/demo.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Order exports must never end up in the repository: they carry buyer names.
+*.xlsx
+*.xls
+*.csv
+!contoh/*.csv
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Tooling leftovers
+node_modules/
+npm-debug.log*
+.impeccable/
+
+# Pages menerbitkan langsung dari branch main, tidak ada workflow build.
