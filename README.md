@@ -1,5 +1,5 @@
 # Shopee Insight
-Made by: KimPriabadi3
+Made by: KimPriabadi3 Kim
 
 Rekap penjualan Shopee dari file export Seller Centre, lengkap dengan omzet bersih setelah fee, performa per produk, analisis pembeli, dan proyeksi 30 hari. Semuanya berjalan di dalam browser. Tidak ada akun, tidak ada server, tidak ada data pesanan yang keluar dari perangkat.
 
